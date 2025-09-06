@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Math Mock Test App</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin:0; padding:0; background:#f5f5f5; }
+    header, footer { background:#222; color:#fff; padding:10px; text-align:center; }
+    main { padding:20px; }
+    .chapter { background:#fff; margin:10px 0; padding:15px; border-radius:8px;
+      box-shadow:0 2px 5px rgba(0,0,0,0.1);}
+    .btn { display:inline-block; padding:6px 12px; margin:5px; 
+      background:#007bff; color:#fff; text-decoration:none; border-radius:5px; cursor:pointer; }
+    .question { background:#fff; padding:15px; margin:15px 0; border-radius:8px; }
+    .options button { display:block; margin:5px 0; width:100%; padding:10px; border:none; border-radius:5px; cursor:pointer; }
+    .timer { font-weight:bold; color:red; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>📐 गणित Mock Test App</h1>
+</header>
+
+<main id="home">
+  <h2>📚 अध्याय चुनें</h2>
+
+  <!-- संख्या पद्धति -->
+  <div class="chapter">
+    <h3>संख्या पद्धति</h3>
+    <button class="btn" onclick="startQuiz('numbers1')">Mock Test 1</button>
+    <button class="btn" onclick="startQuiz('numbers2')">Mock Test 2</button>
+  </div>
+
+  <!-- बीजगणित -->
+  <div class="chapter">
+    <h3>बीजगणित</h3>
+    <button class="btn" onclick="startQuiz('algebra1')">Mock Test 1</button>
+    <button class="btn" onclick="startQuiz('algebra2')">Mock Test 2</button>
+  </div>
+</main>
+
+<main id="quizScreen" style="display:none;">
+  <h2 id="quizTitle"></h2>
+  <div class="timer">⏳ Time Left: <span id="timer">35:00</span></div>
+  <div id="quiz"></div>
+  <div id="result"></div>
+  <button class="btn" onclick="showResult()">✅ Submit</button>
+  <button class="btn" onclick="goHome()">🏠 होम</button>
+</main>
+
+<footer>
+  <p>© 2025 • Math Mock Test</p>
+</footer>
+
+<script>
+let quizzes = {
+  "numbers1": {
+    title: "संख्या पद्धति - Mock Test 1",
+    questions: [
+      {q:"Q1: यहाँ सवाल लिखें", options:["Option A","Option B","Option C","Option D"], correct:"A"},
+      {q:"Q2: यहाँ सवाल लिखें", options:["Option A","Option B","Option C","Option D"], correct:"B"},
+      {q:"Q3: यहाँ सवाल लिखें", options:["Option A","Option B","Option C","Option D"], correct:"C"},
+    ]
+  },
+  "numbers2": {
+    title: "संख्या पद्धति - Mock Test 2",
+    questions: [
+      {q:"Q1: दूसरा टेस्ट सवाल", options:["A","B","C","D"], correct:"B"}
+    ]
+  },
+  "algebra1": {
+    title: "बीजगणित - Mock Test 1",
+    questions: [
+      {q:"Q1: Algebra सवाल", options:["x","y","z","w"], correct:"x"}
+    ]
+  },
+  "algebra2": {
+    title: "बीजगणित - Mock Test 2",
+    questions: [
+      {q:"Q1: Algebra टेस्ट 2 सवाल", options:["1","2","3","4"], correct:"2"}
+    ]
+  }
+};
+
+let currentQuiz, current=0, answers=[], timer=35*60, interval;
+
+function startQuiz(id){
+  currentQuiz=quizzes[id];
+  current=0; answers=[];
+  document.getElementById("home").style.display="none";
+  document.getElementById("quizScreen").style.display="block";
+  document.getElementById("quizTitle").innerText=currentQuiz.title;
+  timer=35*60; clearInterval(interval); startTimer();
+  loadQ();
+}
+
+function startTimer(){
+  interval=setInterval(()=>{
+    timer--; 
+    document.getElementById("timer").innerText=formatTime(timer);
+    if(timer<=0){ clearInterval(interval); showResult(); }
+  },1000);
+}
+function formatTime(sec){ let m=Math.floor(sec/60), s=sec%60; return m+":"+(s<10?"0":"")+s; }
+
+function loadQ(){
+  if(current>=currentQuiz.questions.length){ showResult(); return; }
+  let q=currentQuiz.questions[current];
+  document.getElementById("quiz").innerHTML=`
+    <div class="question">
+      <b>Q${current+1}. ${q.q}</b>
+      <div class="options">
+        ${["A","B","C","D"].map((opt,i)=>`<button onclick="choose('${opt}')">${opt}. ${q.options[i]}</button>`).join('')}
+      </div>
+    </div>
+    <button class="btn" onclick="prev()">⬅ पिछला</button>
+    <button class="btn" onclick="next()">अगला ➡</button>
+  `;
+}
+
+function choose(opt){ answers[current]=opt; }
+function next(){ current++; loadQ(); }
+function prev(){ if(current>0) current--; loadQ(); }
+
+function showResult(){
+  clearInterval(interval);
+  let score=0;
+  currentQuiz.questions.forEach((q,i)=>{ if(answers[i]===q.correct) score++; });
+  document.getElementById("result").innerHTML=`<h3>Result: ${score}/${currentQuiz.questions.length}</h3>`;
+}
+
+function goHome(){
+  clearInterval(interval);
+  document.getElementById("quizScreen").style.display="none";
+  document.getElementById("home").style.display="block";
+  document.getElementById("result").innerHTML="";
+  document.getElementById("quiz").innerHTML="";
+}
+</script>
+</body>
+</html>
